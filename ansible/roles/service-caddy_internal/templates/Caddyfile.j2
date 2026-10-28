@@ -35,15 +35,6 @@ vikunja.{{ caddy_domain }} {
     respond "Access denied" 403
 }
 
-ntfy.{{ caddy_domain }} {
-    import tls_cert
-    @allowed remote_ip private_ranges 100.64.0.0/10
-    handle @allowed {
-        reverse_proxy http://ntfy:80
-    }
-    respond "Access denied" 403
-}
-
 jellyfin.{{ caddy_domain }} {
     import tls_cert
     @allowed remote_ip private_ranges 100.64.0.0/10
@@ -99,6 +90,14 @@ http://calibre.{{ caddy_domain }} {
         }
     }
     respond "Access denied" 403
+}
+
+http://kosync.{{ caddy_domain }} {
+    reverse_proxy http://kosync:17200
+}
+
+kosync.{{ caddy_domain }} {
+    reverse_proxy http://kosync:7200
 }
 
 lyrion.{{ caddy_domain }} {

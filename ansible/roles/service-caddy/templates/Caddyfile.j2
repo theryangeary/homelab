@@ -14,14 +14,6 @@ http://auth.{{ caddy_domain }} {
     reverse_proxy http://authelia:9091
 }
 
-http://www.{{ caddy_domain }}, http://{{ caddy_domain }} {
-    reverse_proxy http://www:3000
-}
-
-http://pathfinder.prof, http://pathfinder.{{ caddy_domain }} {
-    reverse_proxy http://pathfinder:8080
-}
-
 http://gl.{{ caddy_domain }} {
     forward_auth http://authelia:9091 {
         uri /api/authz/forward-auth
@@ -29,24 +21,6 @@ http://gl.{{ caddy_domain }} {
     }
 
     reverse_proxy http://gl:3001
-}
-
-http://gldemo.{{ caddy_domain }} {
-    reverse_proxy http://gldemo:3001
-}
-
-http://mta-display.{{ caddy_domain }} http://mtadisplay.{{ caddy_domain }} {
-    reverse_proxy http://mta-display:3000
-
-    @protected path /gallery/review
-    forward_auth @protected http://authelia:9091 {
-        uri /api/authz/forward-auth
-        copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
-    }
-}
-
-http://kosync.{{ caddy_domain }} {
-    reverse_proxy http://kosync:17200
 }
 
 http://*.{{ caddy_domain }} {
