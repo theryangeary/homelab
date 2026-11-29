@@ -21,6 +21,16 @@ calibre IN     CNAME   {{ ansible_facts['hostname'] }}.{{ local_domain_name }}.
 ntfy       IN      CNAME   {{ ansible_facts['hostname'] }}.{{ local_domain_name }}.
 lyrion  IN  CNAME   {{ ansible_facts['hostname'] }}.{{ local_domain_name }}.
 vikunja  IN  CNAME   {{ ansible_facts['hostname'] }}.{{ local_domain_name }}.
+
+{% if env == 'prod' %}
+; Served by GitHub Pages, not by the homelab. Explicit records must come before
+; (and take precedence over) the wildcard below, otherwise Tailscale clients get
+; sent to the reverse proxy instead of GitHub.
+{% for host in github_pages_hosts %}
+{{ host }} 300 IN CNAME {{ github_pages_cname }}
+{% endfor %}
+{% endif %}
+
 * IN CNAME {{ ansible_facts['hostname'] }}.{{ local_domain_name }}.
 
 {% if env == 'prod' %}

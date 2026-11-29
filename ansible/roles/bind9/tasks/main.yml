@@ -77,6 +77,25 @@
       - dig_jellyfin.stdout == "{{ansible_facts['hostname']}}.{{ local_domain_name }}.\n{{ ansible_facts['default_ipv4']['address'] }}"
     fail_msg: "DNS resolution for jellyfin.{{ local_domain_name }} did not return the expected IP address."
 
+- name: Test resolution for hostnames served by GitHub Pages (should bypass the wildcard).
+  ansible.builtin.command: "dig +short @{{ bind9_ip }} {{ item }}.{{ public_domain_name }}"
+  loop: "{{ github_pages_hosts }}"
+  register: dig_github_pages
+  changed_when: false
+  when: env == 'prod'
+
+- name: Assert that GitHub Pages hostnames do not resolve to the homelab host.
+  ansible.builtin.assert:
+    that:
+      - dig_item.stdout != ''
+      - bind9_ip not in dig_item.stdout_lines
+    fail_msg: "{{ dig_item.item }}.{{ public_domain_name }} resolved to '{{ dig_item.stdout }}'. It should resolve to GitHub Pages, not to the homelab host ({{ bind9_ip }}). It is most likely being caught by the wildcard record in the zone file."
+  loop: "{{ dig_github_pages.results }}"
+  loop_control:
+    loop_var: dig_item
+    label: "{{ dig_item.item }}"
+  when: env == 'prod'
+
 - name: Test that gl is resolvable from (through) the bind9 server.
   ansible.builtin.shell: "dig +short @{{ bind9_ip }} gl.{{ public_domain_name }} | wc -l"
   register: dig_gl

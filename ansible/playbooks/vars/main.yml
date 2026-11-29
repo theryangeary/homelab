@@ -34,6 +34,14 @@ local_domain_names:
   prod: "ryangeary.dev"
   stg: "staging.ryangeary.dev"
 
+# Hostnames whose content is served by GitHub Pages instead of the homelab.
+# These get explicit records so the wildcard in the local zone does not point
+# LAN/Tailscale clients at the homelab reverse proxy for them.
+github_pages_hosts:
+  - www
+  - photo
+github_pages_cname: "theryangeary.github.io."
+
 labprd1_ip_tailscale: 100.96.166.18
 labstg1_ip_tailscale: 100.69.45.103
 bind9_ip_tailscale: "{{ labprd1_ip_tailscale }}"
